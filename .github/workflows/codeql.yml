@@ -47,6 +47,13 @@ jobs:
       - name: Build
         run: ./build.ps1 -Config Release
 
+      # checkout_path нужен, чтобы CodeQL взял сведения о репозитории из рабочего каталога
+      # runner'а: без него он предупреждает, что каталог не в рабочем дереве git.
+      #
+      # Предупреждение «Cannot build an overlay database because build-mode is set to "manual"»
+      # ожидаемое: overlay-база доступна только для build-mode: none, поэтому при перехвате
+      # сборки CodeQL каждый раз строит полную базу. Это нормально, реагировать не нужно.
       - uses: github/codeql-action/analyze@v4
         with:
           category: '/language:c-cpp'
+          checkout_path: ${{ github.workspace }}
